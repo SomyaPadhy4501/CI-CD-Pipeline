@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app-deployment
+spec:
+  replicas: 3 # Running 3 copies ensures if one dies, the app stays up
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1       # Create 1 new pod before killing an old one
+      maxUnavailable: 0 # Keep all existing pods live during the update
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+      - name: my-app-container
+        image: <YOUR_ECR_REPO_URL>:latest
+        ports:
+        - containerPort: 3000
+        # Readiness probes ensure traffic only hits "ready" containers
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 10
